@@ -1,0 +1,3 @@
+
+sh: vite: command not found
+ ELIFECYCLE  Command failed.rm -rf node
