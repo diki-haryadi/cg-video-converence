@@ -1,14 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PlusIcon, ArrowRightIcon } from '@heroicons/react/24/solid';
+import { useLocation } from 'react-router-dom';
 
 interface HomeProps {
   onJoinRoom: (roomId: string, userId: string) => void;
 }
 
 const Home: React.FC<HomeProps> = ({ onJoinRoom }) => {
+  const location = useLocation();
   const [roomId, setRoomId] = useState('');
   const [userId, setUserId] = useState('');
   const [isCreating, setIsCreating] = useState(false);
+
+  // Check if roomId is passed from join link
+  useEffect(() => {
+    if (location.state?.roomId) {
+      setRoomId(location.state.roomId);
+    }
+  }, [location.state]);
 
   const generateUserId = () => {
     return `user_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
@@ -27,6 +36,7 @@ const Home: React.FC<HomeProps> = ({ onJoinRoom }) => {
         headers: {
           'Content-Type': 'application/json',
         },
+        mode: 'cors',
       });
 
       if (response.ok) {

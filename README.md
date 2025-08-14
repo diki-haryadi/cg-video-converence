@@ -66,6 +66,29 @@ AI-Agent/
    - Go to `http://localhost:5173` (frontend)
    - The backend runs on `http://localhost:8080`
 
+### Troubleshooting
+
+**CORS Error**: If you encounter CORS errors, the backend is configured to allow all origins in development mode. Make sure both servers are running.
+
+**Port Already in Use**: The startup scripts will automatically kill existing processes on the required ports.
+
+**No Participants Showing**: 
+- Check browser console for WebSocket connection errors
+- Ensure both backend and frontend are running
+- Check if camera permissions are granted
+- Look for console logs about participants data
+
+**Video Stream Not Appearing**:
+- Grant camera permissions when prompted
+- Check browser console for media access errors
+- Ensure HTTPS or localhost (required for getUserMedia)
+- Try refreshing the page
+
+**WebSocket Connection Issues**:
+- Verify backend is running on port 8080
+- Check firewall settings
+- Look for CORS errors in browser console
+
 ### Usage
 
 1. **Create a room**: Click "Create New Room" to generate a new conference room

@@ -26,4 +26,15 @@ export interface User {
   id: string;
   name?: string;
   stream?: MediaStream;
+  isOnline?: boolean;
+  isCameraOn?: boolean;
+  isMicOn?: boolean;
+}
+
+export interface Participant {
+  id: string;
+  name: string;
+  isOnline: boolean;
+  isCameraOn: boolean;
+  isMicOn: boolean;
 }

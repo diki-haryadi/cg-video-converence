@@ -20,9 +20,11 @@ const VideoTile: React.FC<VideoTileProps> = ({
 
   useEffect(() => {
     if (videoRef.current && stream) {
+      console.log('Setting video stream for:', userName, 'tracks:', stream.getTracks().map(t => t.kind));
       videoRef.current.srcObject = stream;
+      videoRef.current.play().catch(e => console.error('Error playing video:', e));
     }
-  }, [stream]);
+  }, [stream, userName]);
 
   return (
     <div className="relative bg-gray-800 rounded-lg overflow-hidden aspect-video">

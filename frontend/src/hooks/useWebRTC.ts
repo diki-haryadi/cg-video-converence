@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Message, PeerConnection, WebRTCConfig, User } from '../types/webrtc';
+import { Message, PeerConnection, WebRTCConfig, User, Participant } from '../types/webrtc';
 
 const DEFAULT_CONFIG: WebRTCConfig = {
   iceServers: [
@@ -14,6 +14,7 @@ export const useWebRTC = (roomId: string, userId: string) => {
   const [remoteStreams, setRemoteStreams] = useState<Map<string, MediaStream>>(new Map());
   const [isConnected, setIsConnected] = useState(false);
   const [users, setUsers] = useState<User[]>([]);
+  const [participants, setParticipants] = useState<Participant[]>([]);
   const [isCameraOn, setIsCameraOn] = useState(true);
   const [isMicOn, setIsMicOn] = useState(true);
   
@@ -22,10 +23,12 @@ export const useWebRTC = (roomId: string, userId: string) => {
 
   // Initialize WebSocket connection
   const connectWebSocket = useCallback(() => {
-    const ws = new WebSocket(`ws://localhost:8080/ws?userId=${userId}&roomId=${roomId}`);
+    const wsUrl = `ws://localhost:8080/ws?userId=${userId}&roomId=${roomId}`;
+    console.log('Connecting to WebSocket:', wsUrl);
+    const ws = new WebSocket(wsUrl);
     
     ws.onopen = () => {
-      console.log('WebSocket connected');
+      console.log('WebSocket connected successfully');
       setIsConnected(true);
     };
 
@@ -34,7 +37,12 @@ export const useWebRTC = (roomId: string, userId: string) => {
       setIsConnected(false);
     };
 
+    ws.onerror = (error) => {
+      console.error('WebSocket error:', error);
+    };
+
     ws.onmessage = async (event) => {
+      console.log('WebSocket message received:', event.data);
       const message: Message = JSON.parse(event.data);
       await handleSignalingMessage(message);
     };
@@ -54,6 +62,24 @@ export const useWebRTC = (roomId: string, userId: string) => {
       case 'user-left':
         if (message.userId) {
           removePeer(message.userId);
+        }
+        break;
+      
+      case 'participants':
+        if (message.data) {
+          const participantsData = message.data as any;
+          console.log('Received participants data:', participantsData);
+          if (participantsData.participants) {
+            const newParticipants: Participant[] = participantsData.participants.map((p: any) => ({
+              id: p.id,
+              name: p.name || p.id,
+              isOnline: true,
+              isCameraOn: true,
+              isMicOn: true,
+            }));
+            console.log('Setting participants:', newParticipants);
+            setParticipants(newParticipants);
+          }
         }
         break;
       
@@ -188,7 +214,15 @@ export const useWebRTC = (roomId: string, userId: string) => {
   // Get user media
   const getUserMedia = async (video: boolean = true, audio: boolean = true) => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video, audio });
+      console.log('Requesting user media...');
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { 
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }, 
+        audio: true 
+      });
+      console.log('User media obtained:', stream.getTracks().map(t => t.kind));
       setLocalStream(stream);
       localStreamRef.current = stream;
       return stream;
@@ -266,6 +300,7 @@ export const useWebRTC = (roomId: string, userId: string) => {
     remoteStreams: Array.from(remoteStreams.entries()),
     isConnected,
     users,
+    participants,
     isCameraOn,
     isMicOn,
     toggleCamera,
